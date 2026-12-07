@@ -1,0 +1,113 @@
+<?php
+
+require_once __DIR__ . '/../config/config.php';
+
+$message = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $email = trim($_POST['email'] ?? '');
+    $pseudonyme = trim($_POST['pseudonyme'] ?? '');
+    $mot_de_passe = $_POST['mot_de_passe'] ?? '';
+
+    $date_naissance = $_POST['date_de_naissance'] ?: null;
+    $taille = $_POST['taille_reference'] ?: null;
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $message = "L'adresse e-mail est invalide.";
+
+    } elseif ($pseudonyme === '') {
+        $message = "Le pseudonyme est obligatoire.";
+
+    } elseif (strlen($mot_de_passe) < 8) {
+        $message = "Le mot de passe doit contenir au moins 8 caractères.";
+
+    } else {
+
+        $mot_de_passe_hash = password_hash(
+            $mot_de_passe,
+            PASSWORD_DEFAULT
+        );
+
+        try {
+            $sql = "INSERT INTO utilisateurs
+                    (email, pseudonyme, mot_de_passe,
+                     date_de_naissance, taille_reference)
+                    VALUES (?, ?, ?, ?, ?)";
+
+            $requete = $pdo->prepare($sql);
+
+            $requete->execute([
+                $email,
+                $pseudonyme,
+                $mot_de_passe_hash,
+                $date_naissance,
+                $taille
+            ]);
+
+            $message = "Inscription réussie !";
+
+        } catch (PDOException $e) {
+
+            if ($e->getCode() === '23000') {
+                $message = "Cet e-mail ou ce pseudonyme est déjà utilisé.";
+            } else {
+                error_log($e->getMessage());
+                $message = "Une erreur est survenue lors de l'inscription.";
+            }
+        }
+    }
+}
+
+?>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Inscription - Mon Coach Santé</title>
+</head>
+<body>
+
+    <h1>Créer un compte</h1>
+
+    <p>
+        <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+    </p>
+
+    <form method="POST">
+
+        <label>Adresse e-mail :</label>
+        <input type="email" name="email" required>
+
+        <br><br>
+
+        <label>Pseudonyme :</label>
+        <input type="text" name="pseudonyme"
+               maxlength="50" required>
+
+        <br><br>
+
+        <label>Mot de passe :</label>
+        <input type="password" name="mot_de_passe"
+               minlength="8" required>
+
+        <br><br>
+
+        <label>Date de naissance :</label>
+        <input type="date" name="date_de_naissance">
+
+        <br><br>
+
+        <label>Taille de référence (en mètres) :</label>
+        <input type="number" name="taille_reference"
+               min="0.01" max="9.99" step="0.01">
+
+        <br><br>
+
+        <button type="submit">Créer mon compte</button>
+
+    </form>
+
+</body>
+</html>

@@ -1,0 +1,80 @@
+<?php
+
+session_start();
+
+require_once __DIR__ . '/../config/config.php';
+
+$message = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $email = trim($_POST['email'] ?? '');
+    $mot_de_passe = $_POST['mot_de_passe'] ?? '';
+
+    if ($email === '' || $mot_de_passe === '') {
+
+        $message = "Veuillez remplir tous les champs.";
+
+    } else {
+
+        $sql = "SELECT id_utilisateur, pseudonyme, mot_de_passe
+                FROM utilisateurs
+                WHERE email = ?";
+
+        $requete = $pdo->prepare($sql);
+        $requete->execute([$email]);
+
+        $utilisateur = $requete->fetch();
+
+        if ($utilisateur &&
+            password_verify($mot_de_passe, $utilisateur['mot_de_passe'])) {
+
+            session_regenerate_id(true);
+
+            $_SESSION['id_utilisateur'] = $utilisateur['id_utilisateur'];
+            $_SESSION['pseudonyme'] = $utilisateur['pseudonyme'];
+
+            header('Location: ../accueil.php');
+            exit;
+
+        } else {
+
+            $message = "Adresse e-mail ou mot de passe incorrect.";
+        }
+    }
+}
+
+?>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion - Mon Coach Santé</title>
+</head>
+<body>
+
+    <h1>Se connecter</h1>
+
+    <p>
+        <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+    </p>
+
+    <form method="POST">
+
+        <label>Adresse e-mail :</label>
+        <input type="email" name="email" required>
+
+        <br><br>
+
+        <label>Mot de passe :</label>
+        <input type="password" name="mot_de_passe" required>
+
+        <br><br>
+
+        <button type="submit">Se connecter</button>
+
+    </form>
+
+</body>
+</html>

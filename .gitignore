@@ -1,0 +1,19 @@
+# Fichiers sensibles
+config/*
+!config/config.example.php
+
+# Fichiers temporaires
+*.log
+*.tmp
+
+# Sauvegardes
+*_sauvegarde*
+*.bak
+
+# Configuration des éditeurs
+.vscode/
+.idea/
+
+# Système d'exploitation
+.DS_Store
+Thumbs.db
