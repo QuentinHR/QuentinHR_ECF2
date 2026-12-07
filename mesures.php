@@ -2,6 +2,9 @@
 
 session_start();
 
+// Charger le service CSRF
+require_once __DIR__ . '/services/csrf.php';
+
 // Vérifier que l'utilisateur est connecté
 if (!isset($_SESSION['id_utilisateur'])) {
     header('Location: utilisateurs/connexion.php');
@@ -10,6 +13,7 @@ if (!isset($_SESSION['id_utilisateur'])) {
 
 // Connexion à la base de données
 require_once __DIR__ . '/config/config.php';
+require_once __DIR__ . '/services/calcul_imc.php';
 
 // Récupérer la taille de référence de l'utilisateur connecté
 $sql_taille = "SELECT taille_reference
@@ -63,6 +67,12 @@ $mesures = $requete->fetchAll();
     <h2>Ajouter une nouvelle mesure</h2>
 
     <form method="POST" action="enregistrer_mesure.php">
+
+    <input
+    type="hidden"
+    name="token_csrf"
+    value="<?= htmlspecialchars(genererTokenCSRF(), ENT_QUOTES, 'UTF-8') ?>"
+>
 
         <label>Date de la mesure :</label>
         <input
@@ -135,20 +145,13 @@ $mesures = $requete->fetchAll();
             <?php foreach ($mesures as $mesure): ?>
 
             <?php
-                $imc = (float) $mesure['poids']
-                / ((float) $mesure['taille'] ** 2);
+                $resultat_imc = calculerIMC(
+                    (float) $mesure['poids'],
+                    (float) $mesure['taille']
+                );
 
-            $imc = round($imc, 1);
-
-            if ($imc < 18.5) {
-                $categorie_imc = 'Insuffisance pondérale';
-            } elseif ($imc < 25) {
-                $categorie_imc = 'Corpulence normale';
-            } elseif ($imc < 30) {
-                $categorie_imc = 'Surpoids';
-            } else {
-                $categorie_imc = 'Obésité';
-            }
+                $imc = $resultat_imc['imc'];
+                $categorie_imc = $resultat_imc['categorie'];
             ?>
 
                 <tr>
@@ -182,6 +185,12 @@ $mesures = $requete->fetchAll();
 
                         <form method="POST" action="supprimer_mesure.php"
                             onsubmit="return confirm('Veux-tu vraiment supprimer cette mesure ?');">
+
+                        <input
+                            type="hidden"
+                            name="token_csrf"
+                            value="<?= htmlspecialchars(genererTokenCSRF(), ENT_QUOTES, 'UTF-8') ?>"
+                        >
 
                             <input
                             type="hidden"

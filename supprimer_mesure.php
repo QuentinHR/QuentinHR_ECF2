@@ -14,15 +14,27 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+// Charger les services
+require_once __DIR__ . '/config/config.php';
+require_once __DIR__ . '/services/csrf.php';
+
+// Vérifier le jeton CSRF
+$token_csrf = $_POST['token_csrf'] ?? null;
+
+if (!verifierTokenCSRF($token_csrf)) {
+    $_SESSION['erreur_mesure'] = "La vérification de sécurité a échoué. Réessaie.";
+    header('Location: mesures.php');
+    exit;
+}
+
 // Vérifier l'identifiant de la mesure
 $id_mesure = filter_input(INPUT_POST, 'id_mesure', FILTER_VALIDATE_INT);
 
 if (!$id_mesure || $id_mesure <= 0) {
-    die("Identifiant de mesure invalide.");
+    $_SESSION['erreur_mesure'] = "Identifiant de mesure invalide.";
+    header('Location: mesures.php');
+    exit;
 }
-
-// Connexion à la base de données
-require_once __DIR__ . '/config/config.php';
 
 try {
 
@@ -44,8 +56,11 @@ try {
 } catch (PDOException $e) {
 
     error_log($e->getMessage());
-    die("Une erreur est survenue lors de la suppression.");
 
+    $_SESSION['erreur_mesure'] = "Une erreur est survenue lors de la suppression.";
+
+    header('Location: mesures.php');
+    exit;
 }
 
 ?>

@@ -14,42 +14,46 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-// Connexion à la base de données
+// Charger la connexion à la base de données
 require_once __DIR__ . '/config/config.php';
 
-// Récupérer les données
+// Charger le service de validation
+require_once __DIR__ . '/services/validation_mesure.php';
+require_once __DIR__ . '/services/csrf.php';
+
+// Vérifier le jeton CSRF
+$token_csrf = $_POST['token_csrf'] ?? null;
+
+if (!verifierTokenCSRF($token_csrf)) {
+    $_SESSION['erreur_mesure'] = "La vérification de sécurité a échoué. Réessaie.";
+    header('Location: mesures.php');
+    exit;
+}
+
+// Récupérer les données du formulaire
 $date_mesure = $_POST['date_de_mesure'] ?? '';
 $poids = $_POST['poids'] ?? '';
 $taille = $_POST['taille'] ?? '';
 $commentaire = trim($_POST['commentaire'] ?? '');
 
-// Vérifier la date
-$date = DateTime::createFromFormat('!Y-m-d', $date_mesure);
-
-if (!$date || $date->format('Y-m-d') !== $date_mesure
-    || $date > new DateTime('today')) {
-    $_SESSION['erreur_mesure'] = "La date de mesure est invalide.";
+// Vérifier que le poids et la taille sont numériques
+if (!is_numeric($poids) || !is_numeric($taille)) {
+    $_SESSION['erreur_mesure'] = "Le poids et la taille doivent être des nombres.";
     header('Location: mesures.php');
     exit;
 }
 
-// Vérifier le poids
-if (!is_numeric($poids) || $poids < 20 || $poids > 350) {
-    $_SESSION['erreur_mesure'] = "Le poids doit être compris entre 20 et 350 kg.";
-    header('Location: mesures.php');
-    exit;
-}
+// Appeler le service pour vérifier les règles métier
+$erreurs = validerMesure(
+    $date_mesure,
+    (float) $poids,
+    (float) $taille,
+    $commentaire
+);
 
-// Vérifier la taille
-if (!is_numeric($taille) || $taille < 0.50 || $taille > 2.50) {
-    $_SESSION['erreur_mesure'] = "La taille doit être comprise entre 0,50 m et 2,50 m.";
-    header('Location: mesures.php');
-    exit;
-}
-
-// Vérifier le commentaire
-if (mb_strlen($commentaire) > 500) {
-    $_SESSION['erreur_mesure'] = "Le commentaire ne doit pas dépasser 500 caractères.";
+// S'il existe des erreurs, retourner au formulaire
+if (!empty($erreurs)) {
+    $_SESSION['erreur_mesure'] = implode(' ', $erreurs);
     header('Location: mesures.php');
     exit;
 }
@@ -81,7 +85,9 @@ try {
 } catch (PDOException $e) {
 
     error_log($e->getMessage());
+
     $_SESSION['erreur_mesure'] = "Une erreur est survenue lors de l'enregistrement.";
+
     header('Location: mesures.php');
     exit;
 }

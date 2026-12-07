@@ -14,8 +14,21 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-// Connexion à la base de données
+// Charger la connexion à la base de données
 require_once __DIR__ . '/config/config.php';
+
+// Charger le service de validation
+require_once __DIR__ . '/services/validation_mesure.php';
+require_once __DIR__ . '/services/csrf.php';
+
+// Vérifier le jeton CSRF
+$token_csrf = $_POST['token_csrf'] ?? null;
+
+if (!verifierTokenCSRF($token_csrf)) {
+    $_SESSION['erreur_mesure'] = "La vérification de sécurité a échoué. Réessaie.";
+    header('Location: mesures.php');
+    exit;
+}
 
 // Récupérer les données
 $id_mesure = filter_input(INPUT_POST, 'id_mesure', FILTER_VALIDATE_INT);
@@ -26,29 +39,31 @@ $commentaire = trim($_POST['commentaire'] ?? '');
 
 // Vérifier l'identifiant
 if (!$id_mesure || $id_mesure <= 0) {
-    die("Identifiant de mesure invalide.");
-}
-// Vérifier la date
-$date = DateTime::createFromFormat('!Y-m-d', $date_mesure);
-
-if (!$date || $date->format('Y-m-d') !== $date_mesure
-    || $date > new DateTime('today')) {
-    die("La date de mesure est invalide.");
+    $_SESSION['erreur_mesure'] = "Identifiant de mesure invalide.";
+    header('Location: mesures.php');
+    exit;
 }
 
-// Vérifier le poids
-if (!is_numeric($poids) || $poids < 20 || $poids > 350) {
-    die("Le poids doit être compris entre 20 et 350 kg.");
+// Vérifier que le poids et la taille sont numériques
+if (!is_numeric($poids) || !is_numeric($taille)) {
+    $_SESSION['erreur_mesure'] = "Le poids et la taille doivent être des nombres.";
+    header('Location: mesures.php');
+    exit;
 }
 
-// Vérifier la taille
-if (!is_numeric($taille) || $taille < 0.50 || $taille > 2.50) {
-    die("La taille doit être comprise entre 0,50 m et 2,50 m.");
-}
+// Appeler le service de validation
+$erreurs = validerMesure(
+    $date_mesure,
+    (float) $poids,
+    (float) $taille,
+    $commentaire
+);
 
-// Vérifier le commentaire
-if (mb_strlen($commentaire) > 500) {
-    die("Le commentaire ne doit pas dépasser 500 caractères.");
+// Afficher les éventuelles erreurs
+if (!empty($erreurs)) {
+    $_SESSION['erreur_mesure'] = implode(' ', $erreurs);
+    header('Location: mesures.php');
+    exit;
 }
 
 try {
@@ -80,11 +95,16 @@ try {
 
     // Vérifier si une mesure existe déjà à cette date
     if ($e->getCode() === '23000') {
-        die("Une mesure existe déjà pour cette date.");
+        $_SESSION['erreur_mesure'] = "Une mesure existe déjà pour cette date.";
+        header('Location: mesures.php');
+        exit;
     }
 
     error_log($e->getMessage());
-    die("Une erreur est survenue lors de la modification.");
+
+    $_SESSION['erreur_mesure'] = "Une erreur est survenue lors de la modification.";
+    header('Location: mesures.php');
+    exit;
 }
 
 ?>

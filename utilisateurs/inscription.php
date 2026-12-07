@@ -1,59 +1,76 @@
 <?php
 
+session_start();
+
 require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../services/csrf.php';
 
 $message = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $email = trim($_POST['email'] ?? '');
-    $pseudonyme = trim($_POST['pseudonyme'] ?? '');
-    $mot_de_passe = $_POST['mot_de_passe'] ?? '';
+    $token_csrf = $_POST['token_csrf'] ?? null;
 
-    $date_naissance = $_POST['date_de_naissance'] ?: null;
-    $taille = $_POST['taille_reference'] ?: null;
+    if (!verifierTokenCSRF($token_csrf)) {
 
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $message = "L'adresse e-mail est invalide.";
-
-    } elseif ($pseudonyme === '') {
-        $message = "Le pseudonyme est obligatoire.";
-
-    } elseif (strlen($mot_de_passe) < 8) {
-        $message = "Le mot de passe doit contenir au moins 8 caractères.";
+        $message = "La vérification de sécurité a échoué. Recharge la page et réessaie.";
 
     } else {
 
-        $mot_de_passe_hash = password_hash(
-            $mot_de_passe,
-            PASSWORD_DEFAULT
-        );
+        $email = trim($_POST['email'] ?? '');
+        $pseudonyme = trim($_POST['pseudonyme'] ?? '');
+        $mot_de_passe = $_POST['mot_de_passe'] ?? '';
 
-        try {
-            $sql = "INSERT INTO utilisateurs
-                    (email, pseudonyme, mot_de_passe,
-                     date_de_naissance, taille_reference)
-                    VALUES (?, ?, ?, ?, ?)";
+        $date_naissance = !empty($_POST['date_de_naissance'])
+            ? $_POST['date_de_naissance']
+            : null;
 
-            $requete = $pdo->prepare($sql);
+        $taille = !empty($_POST['taille_reference'])
+            ? $_POST['taille_reference']
+            : null;
 
-            $requete->execute([
-                $email,
-                $pseudonyme,
-                $mot_de_passe_hash,
-                $date_naissance,
-                $taille
-            ]);
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $message = "L'adresse e-mail est invalide.";
 
-            $message = "Inscription réussie !";
+        } elseif ($pseudonyme === '') {
+            $message = "Le pseudonyme est obligatoire.";
 
-        } catch (PDOException $e) {
+        } elseif (strlen($mot_de_passe) < 8) {
+            $message = "Le mot de passe doit contenir au moins 8 caractères.";
 
-            if ($e->getCode() === '23000') {
-                $message = "Cet e-mail ou ce pseudonyme est déjà utilisé.";
-            } else {
-                error_log($e->getMessage());
-                $message = "Une erreur est survenue lors de l'inscription.";
+        } else {
+
+            $mot_de_passe_hash = password_hash(
+                $mot_de_passe,
+                PASSWORD_DEFAULT
+            );
+
+            try {
+                $sql = "INSERT INTO utilisateurs
+                        (email, pseudonyme, mot_de_passe,
+                         date_de_naissance, taille_reference)
+                        VALUES (?, ?, ?, ?, ?)";
+
+                $requete = $pdo->prepare($sql);
+
+                $requete->execute([
+                    $email,
+                    $pseudonyme,
+                    $mot_de_passe_hash,
+                    $date_naissance,
+                    $taille
+                ]);
+
+                $message = "Inscription réussie !";
+
+            } catch (PDOException $e) {
+
+                if ($e->getCode() === '23000') {
+                    $message = "Cet e-mail ou ce pseudonyme est déjà utilisé.";
+                } else {
+                    error_log($e->getMessage());
+                    $message = "Une erreur est survenue lors de l'inscription.";
+                }
             }
         }
     }
@@ -76,6 +93,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </p>
 
     <form method="POST">
+
+    <input
+        type="hidden"
+        name="token_csrf"
+        value="<?= htmlspecialchars(genererTokenCSRF(), ENT_QUOTES, 'UTF-8') ?>"
+    >
 
         <label>Adresse e-mail :</label>
         <input type="email" name="email" required>
