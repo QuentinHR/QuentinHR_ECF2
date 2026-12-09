@@ -43,6 +43,14 @@ $pseudonyme = htmlspecialchars(
         </a>
     </p>
 
+
+    <p>
+        <a href="profil.php">
+            Consulter mon profil
+        </a>
+    </p>
+
+
     <form method="POST" action="utilisateurs/deconnexion.php">
 
         <input

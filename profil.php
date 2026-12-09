@@ -2,6 +2,8 @@
 
 session_start();
 
+require_once __DIR__ . '/services/csrf.php';
+
 // Vérifier que l'utilisateur est connecté
 if (!isset($_SESSION['id_utilisateur'])) {
     header('Location: utilisateurs/connexion.php');
@@ -44,6 +46,20 @@ if (!$utilisateur) {
 
     <h1>Mon profil</h1>
 
+<?php if (isset($_SESSION['erreur_suppression_compte'])): ?>
+
+    <p>
+        <?= htmlspecialchars(
+            $_SESSION['erreur_suppression_compte'],
+            ENT_QUOTES,
+            'UTF-8'
+        ) ?>
+    </p>
+
+    <?php unset($_SESSION['erreur_suppression_compte']); ?>
+
+<?php endif; ?>
+
     <p>
         <strong>Pseudonyme :</strong>
         <?= htmlspecialchars($utilisateur['pseudonyme'], ENT_QUOTES, 'UTF-8') ?>
@@ -77,6 +93,42 @@ if (!$utilisateur) {
     <p>
         <a href="accueil.php">Retour à l'accueil</a>
     </p>
+
+
+<hr>
+
+<h2>Supprimer mon compte</h2>
+
+<p>
+    Attention : cette action est irréversible.
+    Toutes les données associées à ton compte seront supprimées.
+</p>
+
+<form
+    method="POST"
+    action="utilisateurs/supprimer_compte.php"
+    onsubmit="return confirm('Es-tu sûr de vouloir supprimer définitivement ton compte ?');"
+>
+    <input
+        type="hidden"
+        name="token_csrf"
+        value="<?= htmlspecialchars(genererTokenCSRF(), ENT_QUOTES, 'UTF-8') ?>"
+    >
+
+    <label for="mot_de_passe">Mot de passe actuel :</label>
+
+    <input
+        type="password"
+        id="mot_de_passe"
+        name="mot_de_passe"
+        autocomplete="current-password"
+        required
+    >
+
+    <button type="submit">
+        Supprimer mon compte
+    </button>
+</form>
 
 </body>
 </html>
