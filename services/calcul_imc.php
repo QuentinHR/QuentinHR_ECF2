@@ -6,7 +6,7 @@
  * @param float $poids Poids en kilogrammes.
  * @param float $taille Taille en mètres.
  *
- * @return array IMC arrondi à une décimale et catégorie correspondante.
+ * @return array{imc: float, categorie: string} IMC et catégorie correspondante.
  */
 function calculerIMC(float $poids, float $taille): array
 {

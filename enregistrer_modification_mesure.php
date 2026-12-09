@@ -35,7 +35,15 @@ $id_mesure = filter_input(INPUT_POST, 'id_mesure', FILTER_VALIDATE_INT);
 $date_mesure = $_POST['date_de_mesure'] ?? '';
 $poids = $_POST['poids'] ?? '';
 $taille = $_POST['taille'] ?? '';
-$commentaire = trim($_POST['commentaire'] ?? '');
+$commentaire_brut = $_POST['commentaire'] ?? '';
+
+if (!is_string($commentaire_brut)) {
+    $_SESSION['erreur_mesure'] = "Le commentaire est invalide.";
+    header('Location: mesures.php');
+    exit;
+}
+
+$commentaire = trim($commentaire_brut);
 
 // Vérifier l'identifiant
 if (!$id_mesure || $id_mesure <= 0) {

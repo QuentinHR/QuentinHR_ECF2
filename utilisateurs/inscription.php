@@ -29,16 +29,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ? $_POST['taille_reference']
             : null;
 
+            $date_naissance_invalide = false;
+
+        if ($date_naissance !== null) {
+
+            $date_objet = DateTime::createFromFormat(
+                '!Y-m-d',
+                $date_naissance
+            );
+
+            if (
+                !$date_objet ||
+                $date_objet->format('Y-m-d') !== $date_naissance ||
+                $date_objet > new DateTime('today')
+            ) {
+            $date_naissance_invalide = true;
+            }
+        }
+
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $message = "L'adresse e-mail est invalide.";
+                $message = "L'adresse e-mail est invalide.";
+
+        } elseif (mb_strlen($email) > 254) {
+            $message = "L'adresse e-mail est trop longue.";
 
         } elseif ($pseudonyme === '') {
             $message = "Le pseudonyme est obligatoire.";
 
+        } elseif (mb_strlen($pseudonyme) > 50) {
+            $message = "Le pseudonyme ne doit pas dépasser 50 caractères.";
+
         } elseif (strlen($mot_de_passe) < 8) {
             $message = "Le mot de passe doit contenir au moins 8 caractères.";
 
+        } elseif ($date_naissance_invalide) {
+            $message = "La date de naissance est invalide ou située dans le futur.";
+
+        } elseif (
+            $taille !== null &&
+            (!is_numeric($taille) || (float) $taille < 0.50 || (float) $taille > 2.50)
+        ) {
+            $message = "La taille doit être comprise entre 0,50 et 2,50 mètres.";
+
         } else {
+
+            if ($taille !== null) {
+                $taille = (float) $taille;
+            }
 
             $mot_de_passe_hash = password_hash(
                 $mot_de_passe,
@@ -46,6 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
 
             try {
+
                 $sql = "INSERT INTO utilisateurs
                         (email, pseudonyme, mot_de_passe,
                          date_de_naissance, taille_reference)
@@ -124,7 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <label>Taille de référence (en mètres) :</label>
         <input type="number" name="taille_reference"
-               min="0.01" max="9.99" step="0.01">
+               min="0.50" max="2.50" step="0.01">
 
         <br><br>
 

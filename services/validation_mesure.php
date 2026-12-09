@@ -8,7 +8,7 @@
  * @param float $taille Taille en mètres.
  * @param string $commentaire Commentaire facultatif.
  *
- * @return array Liste des erreurs de validation.
+ * @return list<string> Liste des erreurs de validation.
  */
 function validerMesure(
     string $date,
