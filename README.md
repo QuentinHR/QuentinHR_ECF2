@@ -149,7 +149,7 @@ Le fichier `config/config.php` contient les informations de connexion personnell
 Ouvrir un navigateur et accéder à l'adresse :
 
 ```text
-http://localhost/mon_coach_sante/
+http://localhost/mon_coach_sante/utilisateurs/inscription.php
 ```
 
 Créer un compte utilisateur pour accéder à l'application.
