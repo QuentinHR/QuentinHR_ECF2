@@ -61,7 +61,7 @@ $erreurs = validerMesure(
 
 // S'il existe des erreurs, retourner au formulaire
 if (!empty($erreurs)) {
-    $_SESSION['erreur_mesure'] = implode(' ', $erreurs);
+    $_SESSION['erreurs_mesure'] = $erreurs;
     header('Location: mesures.php');
     exit;
 }

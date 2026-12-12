@@ -8,7 +8,7 @@
  * @param float $taille Taille en mètres.
  * @param string $commentaire Commentaire facultatif.
  *
- * @return list<string> Liste des erreurs de validation.
+ * @return array<string, string> Erreurs associées à chaque champ.
  */
 function validerMesure(
     string $date,
@@ -21,12 +21,12 @@ function validerMesure(
 
     // Vérifier le poids
     if ($poids < 20 || $poids > 350) {
-        $erreurs[] = "Le poids doit être compris entre 20 et 350 kg.";
+        $erreurs['poids'] = "Le poids doit être compris entre 20 et 350 kg.";
     }
 
     // Vérifier la taille
     if ($taille < 0.50 || $taille > 2.50) {
-        $erreurs[] = "La taille doit être comprise entre 0,50 et 2,50 m.";
+        $erreurs['taille'] = "La taille doit être comprise entre 0,50 et 2,50 m.";
     }
 
     // Vérifier la date
@@ -36,14 +36,14 @@ function validerMesure(
         !$date_objet ||
         $date_objet->format('Y-m-d') !== $date
     ) {
-        $erreurs[] = "La date est invalide.";
+        $erreurs['date_de_mesure'] = "La date est invalide.";
     } elseif ($date_objet > new DateTime('today')) {
-        $erreurs[] = "La date ne peut pas être dans le futur.";
+        $erreurs['date_de_mesure'] = "La date ne peut pas être dans le futur.";
     }
 
     // Vérifier le commentaire
     if (mb_strlen($commentaire) > 500) {
-        $erreurs[] = "Le commentaire ne doit pas dépasser 500 caractères.";
+        $erreurs['commentaire'] = "Le commentaire ne doit pas dépasser 500 caractères.";
     }
 
     return $erreurs;

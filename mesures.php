@@ -41,6 +41,12 @@ $requete->execute([$_SESSION['id_utilisateur']]);
 
 $mesures = $requete->fetchAll();
 
+// Récupérer les erreurs de validation éventuelles
+$erreurs_mesure = $_SESSION['erreurs_mesure'] ?? [];
+
+// Supprimer les erreurs de la session après récupération
+unset($_SESSION['erreurs_mesure']);
+
 ?>
 
 <!DOCTYPE html>
@@ -49,6 +55,8 @@ $mesures = $requete->fetchAll();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mes mesures - Mon Coach Santé</title>
+
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
@@ -65,59 +73,67 @@ $mesures = $requete->fetchAll();
     <?php endif; ?>
 
     <h2>Ajouter une nouvelle mesure</h2>
-
-    <form method="POST" action="enregistrer_mesure.php">
+ 
+<form method="POST" action="enregistrer_mesure.php">
 
     <input
-    type="hidden"
-    name="token_csrf"
-    value="<?= htmlspecialchars(genererTokenCSRF(), ENT_QUOTES, 'UTF-8') ?>"
->
+        type="hidden"
+        name="token_csrf"
+        value="<?= htmlspecialchars(genererTokenCSRF(), ENT_QUOTES, 'UTF-8') ?>"
+    >
 
-        <label>Date de la mesure :</label>
-        <input
-            type="date"
-            name="date_de_mesure"
-            value="<?= date('Y-m-d') ?>"
-            required
-        >
+    <label for="date_de_mesure">Date de la mesure :</label>
+    <input
+        type="date"
+        id="date_de_mesure"
+        name="date_de_mesure"
+        value="<?= date('Y-m-d') ?>"
+        max="<?= date('Y-m-d') ?>"
+        required
+    >
 
-        <br><br>
+    <br><br>
 
-        <label>Poids (en kg) :</label>
-        <input
-            type="number"
-            name="poids"
-            step="0.01"
-            min="20"
-            max="350"
-            required
-        >
+    <label for="poids">Poids (en kg) :</label>
+    <input
+        type="number"
+        id="poids"
+        name="poids"
+        step="0.01"
+        min="20"
+        max="350"
+        required
+    >
 
-        <br><br>
+    <br><br>
 
-        <label>Taille (en mètres) :</label>
-        <input
-            type="number"
-            name="taille"
-            step="0.01"
-            min="0.50"
-            max="2.50"
-            value="<?= htmlspecialchars((string) $taille_reference, ENT_QUOTES, 'UTF-8') ?>"
-            required
-        >
+    <label for="taille">Taille (en mètres) :</label>
+    <input
+        type="number"
+        id="taille"
+        name="taille"
+        step="0.01"
+        min="0.50"
+        max="2.50"
+        value="<?= htmlspecialchars((string) $taille_reference, ENT_QUOTES, 'UTF-8') ?>"
+        required
+    >
 
-        <br><br>
+    <br><br>
 
-        <label>Commentaire (facultatif) :</label>
-        <br>
-        <textarea name="commentaire" maxlength="500"></textarea>
+    <label for="commentaire">Commentaire (facultatif) :</label>
+    <br>
+    <textarea
+        id="commentaire"
+        name="commentaire"
+        maxlength="500"
+    ></textarea>
 
-        <br><br>
+    <br><br>
 
-        <button type="submit">Enregistrer ma mesure</button>
+    <button type="submit">Enregistrer ma mesure</button>
 
-    </form>
+</form>
 
 <h2>Historique de mes mesures</h2>
 

@@ -1,0 +1,396 @@
+MON COACH SANTE - STYLES GENERAUX
+
+/* Réinitialisation */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Variables de couleurs */
+:root {
+    --couleur-principale: #64BDB3;
+    --couleur-principale-foncee: #439D94;
+    --couleur-fond: #EAEAEA;
+    --couleur-texte: #263238;
+    --couleur-blanc: #FFFFFF;
+    --couleur-erreur: #D93025;
+}
+
+/* Corps de page */
+body {
+    background-color: var(--couleur-fond);
+    font-family: Arial, sans-serif;
+    color: var(--couleur-texte);
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 25px;
+}
+
+/* Titres */
+h1 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: var(--couleur-texte);
+}
+
+h2 {
+    margin-top: 25px;
+    margin-bottom: 15px;
+}
+
+/* Paragraphes et liens */
+p {
+    margin-bottom: 12px;
+}
+
+a {
+    color: var(--couleur-principale-foncee);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* Formulaires */
+form {
+    background-color: var(--couleur-blanc);
+    padding: 25px;
+    margin: 20px auto;
+    max-width: 600px;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+input,
+textarea,
+select {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 12px;
+    margin: 0 0 15px 0;
+    border: 1px solid #CCCCCC;
+    border-radius: 5px;
+    font-size: 1rem;
+    font-family: Arial, sans-serif;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: var(--couleur-principale-foncee);
+    box-shadow: 0 0 4px rgba(100, 189, 179, 0.5);
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* Boutons */
+button,
+.button {
+    display: inline-block;
+    background-color: var(--couleur-principale);
+    color: var(--couleur-texte);
+    font-size: 1rem;
+    font-weight: bold;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+button:hover,
+.button:hover {
+    background-color: var(--couleur-principale-foncee);
+}
+
+/* Tableaux */
+table {
+    width: 100%;
+    max-width: 1100px;
+    margin: 20px auto;
+    border-collapse: collapse;
+    background-color: var(--couleur-blanc);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+th {
+    background-color: var(--couleur-principale);
+    padding: 12px;
+    text-align: left;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid #DDDDDD;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+/* Messages d'erreur */
+.erreur {
+    color: var(--couleur-erreur);
+    background-color: #FDECEA;
+    padding: 12px;
+    border-radius: 6px;
+    margin: 15px auto;
+    max-width: 600px;
+}
+
+/* Petits écrans */
+@media screen and (max-width: 768px) {
+    body {
+        padding: 12px;
+    }
+
+    h1 {
+        font-size: 1.6rem;
+    }
+
+    form {
+        padding: 18px;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    button,
+    .button {
+        max-width: 100%;
+    }
+}
+
+/* Amélioration des formulaires de connexion et inscription */
+
+body:has(form) {
+    font-size: 16px;
+}
+
+form label {
+    font-size: 1rem;
+    margin-bottom: 8px;
+}
+
+form input,
+form textarea,
+form select {
+    font-size: 1rem;
+    min-height: 44px;
+    margin-bottom: 20px;
+}
+
+form button {
+    font-size: 1rem;
+    min-height: 44px;
+    margin-top: 5px;
+}
+
+form p {
+    font-size: 0.9rem;
+}
+
+/* Formulaires sur mobile */
+@media screen and (max-width: 768px) {
+    form {
+        width: 100%;
+        max-width: 600px;
+        padding: 22px;
+    }
+}
+
+/* Empêcher le débordement horizontal */
+html,
+body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+/* Empêcher les formulaires de dépasser */
+form {
+    width: 100%;
+    max-width: 600px;
+    min-width: 0;
+}
+
+
+/* Formulaires de connexion et inscription */
+form {
+    width: 100%;
+    max-width: 600px;
+    min-width: 0;
+    margin: 20px auto;
+}
+
+/* Champs de formulaire */
+form input,
+form textarea,
+form select {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin-bottom: 20px;
+}
+
+/* Boutons */
+form button {
+    min-height: 44px;
+    margin-top: 5px;
+}
+
+/* Paragraphes dans les formulaires */
+form p {
+    font-size: 0.9rem;
+}
+
+/* Adaptation mobile */
+@media screen and (max-width: 768px) {
+    body {
+        padding: 12px;
+    }
+
+    form {
+        width: 100%;
+        max-width: 100%;
+        padding: 18px;
+    }
+
+    h1 {
+        font-size: 1.6rem;
+    }
+
+    table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+}
+
+/* CONNEXION */
+
+html,
+body {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px;
+}
+
+body > h1 {
+    width: 100%;
+    margin: 25px 0;
+    text-align: center;
+}
+
+/* Formulaire adapté à la largeur du smartphone */
+body > form {
+    display: flex;
+    flex-direction: column;
+
+    width: calc(100vw - 48px);
+    max-width: 420px;
+    min-width: 0;
+
+    margin: 10px auto;
+    padding: 22px 18px;
+
+    box-sizing: border-box;
+    align-self: center;
+}
+
+/* Champs parfaitement contenus dans le formulaire */
+body > form input,
+body > form textarea,
+body > form select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Éviter les débordements des éléments flexibles */
+body > form > * {
+    max-width: 100%;
+    min-width: 0;
+}
+
+body > form input {
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+    margin-bottom: 18px;
+}
+
+body > form label {
+    width: 100%;
+}
+
+body > form button {
+    width: 100%;
+    min-height: 48px;
+}
+
+body > form p {
+    text-align: center;
+    margin-top: 20px;
+}
+
+/* Messages des pages de connexion et inscription */
+body > p {
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    margin: 0 auto 15px;
+}
+
+td a {
+    display: block;
+    text-align: center;
+}
+
+/* Alertes d'erreur - Connexion et inscription */
+.alerte-erreur {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 18px;
+    padding: 12px 15px;
+
+    color: #B71C1C;
+    background-color: #FDECEA;
+    border: 1px solid #E5A5A5;
+    border-radius: 6px;
+
+    text-align: center;
+    font-weight: bold;
+}

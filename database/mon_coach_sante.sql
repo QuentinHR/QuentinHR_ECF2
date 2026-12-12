@@ -1,6 +1,3 @@
-
--- MON COACH SANTE
-
 -- Script de création de la base de données
 
 CREATE DATABASE IF NOT EXISTS mon_coach_sante

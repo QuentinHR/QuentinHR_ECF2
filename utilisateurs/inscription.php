@@ -20,6 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $email = trim($_POST['email'] ?? '');
         $pseudonyme = trim($_POST['pseudonyme'] ?? '');
         $mot_de_passe = $_POST['mot_de_passe'] ?? '';
+        $confirmation_mot_de_passe = $_POST['confirmation_mot_de_passe'] ?? '';
 
         $date_naissance = !empty($_POST['date_de_naissance'])
             ? $_POST['date_de_naissance']
@@ -62,6 +63,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (strlen($mot_de_passe) < 8) {
             $message = "Le mot de passe doit contenir au moins 8 caractères.";
 
+        } elseif ($mot_de_passe !== $confirmation_mot_de_passe) {
+            $message = "Les deux mots de passe ne correspondent pas.";
+
         } elseif ($date_naissance_invalide) {
             $message = "La date de naissance est invalide ou située dans le futur.";
 
@@ -99,7 +103,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $taille
                 ]);
 
-                $message = "Inscription réussie !";
+                // Connexion automatique après la création du compte
+                session_regenerate_id(true);
+
+                $_SESSION['id_utilisateur'] = (int) $pdo->lastInsertId();
+                $_SESSION['pseudonyme'] = $pseudonyme;
+
+                header('Location: ../accueil.php');
+                exit;
 
             } catch (PDOException $e) {
 
@@ -120,15 +131,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inscription - Mon Coach Santé</title>
+
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
 
     <h1>Créer un compte</h1>
 
-    <p>
-        <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
-    </p>
+    <?php if ($message !== ''): ?>
+        <p class="alerte-erreur">
+            <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+        </p>
+    <?php endif; ?>
 
     <form method="POST">
 
@@ -141,32 +157,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <label>Adresse e-mail :</label>
         <input type="email" name="email" required>
 
-        <br><br>
-
         <label>Pseudonyme :</label>
         <input type="text" name="pseudonyme"
                maxlength="50" required>
-
-        <br><br>
 
         <label>Mot de passe :</label>
         <input type="password" name="mot_de_passe"
                minlength="8" required>
 
-        <br><br>
+        <label>Confirmer le mot de passe :</label>
+        <input
+            type="password"
+            name="confirmation_mot_de_passe"
+            minlength="8"
+            required
+        >
 
         <label>Date de naissance :</label>
         <input type="date" name="date_de_naissance">
 
-        <br><br>
-
         <label>Taille de référence (en mètres) :</label>
         <input type="number" name="taille_reference"
-               min="0.50" max="2.50" step="0.01">
-
-        <br><br>
+               step="0.01">
 
         <button type="submit">Créer mon compte</button>
+
+        <p>
+        Tu as déjà un compte ?
+            <a href="connexion.php">Se connecter</a>
+        </p>
 
     </form>
 

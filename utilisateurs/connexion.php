@@ -60,15 +60,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Connexion - Mon Coach Santé</title>
+
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
 
     <h1>Se connecter</h1>
 
-    <p>
-        <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
-    </p>
+    <?php if ($message !== ''): ?>
+        <p class="alerte-erreur">
+            <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+        </p>
+    <?php endif; ?>
 
     <form method="POST">
     <input
@@ -80,14 +85,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <label>Adresse e-mail :</label>
         <input type="email" name="email" required>
 
-        <br><br>
-
         <label>Mot de passe :</label>
         <input type="password" name="mot_de_passe" required>
 
-        <br><br>
-
         <button type="submit">Se connecter</button>
+
+        <p>
+        Tu n'as pas encore de compte ?
+            <a href="inscription.php">Créer un compte</a>
+        </p>
 
     </form>
 
